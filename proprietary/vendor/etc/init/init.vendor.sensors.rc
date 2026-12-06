@@ -31,6 +31,15 @@
 
 on early-boot
 
+    # The SSC registry builder (sscrpcd) opens the registry output file with
+    # O_CREAT, which cannot create missing parent dirs: without this tree it
+    # aborts with ENOENT before parsing any config and every ADSP sensor stays
+    # dead. Stock devices get the tree from factory provisioning; create it.
+    mkdir /mnt/vendor/persist/sensors/registry 0771 system system
+    mkdir /mnt/vendor/persist/sensors/registry/registry 0771 system system
+    mkdir /mnt/vendor/persist/sensors/registry/config 0775 system system
+    restorecon /mnt/vendor/persist/sensors/registry
+
     chown system system /mnt/vendor/persist/sensors
     chown system system /mnt/vendor/persist/sensors/sns.reg
     chown system system /mnt/vendor/persist/sensors/sensors_list.txt
